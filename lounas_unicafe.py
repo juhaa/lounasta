@@ -231,8 +231,15 @@ def menu_for(date, *, restaurants=("Meilahti", "Terkko"), names=None, lang="fi",
     """Normalised menu of the given restaurants for one date (for lounasta_web).
 
     `names` renames a restaurant on the card, e.g. {"Meilahti": "Unicafe"}.
+
+    A restaurant with no menu for the day still gets a card, an empty one, the
+    way every other source shows a closed day. Leaving it out would look, to
+    the page check, exactly like a restaurant that vanished from the source,
+    and UniCafe closes its smaller restaurants for weeks over the holidays;
+    the card's opening hours carry UniCafe's own word for why it is empty.
     """
-    argv = ["-d", date.isoformat(), "--lang", lang, "--price-group", price_group]
+    argv = ["-d", date.isoformat(), "--lang", lang, "--price-group", price_group,
+            "--all-restaurants"]
     for name in restaurants:
         argv += ["-r", name]
     args = build_parser().parse_args(argv)

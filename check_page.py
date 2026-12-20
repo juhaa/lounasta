@@ -12,10 +12,11 @@ built HTML back and fails if something is missing:
   * at least one card actually has a menu (a date bug empties all of them)
 
 A card with no dishes is not a failure on its own: restaurants close on
-Mondays. At a weekend they all do, and UniCafe drops its cards from the page
-altogether rather than showing them empty, so on a Saturday or a Sunday —
-read from the page's own date — neither the count nor the emptiness is
-checked, and only the errors are.
+Mondays, and UniCafe shuts some of its restaurants for weeks at Christmas. At
+a weekend they all close, so on a Saturday or a Sunday — read from the page's
+own date — neither the count nor the emptiness is checked, and only the errors
+are: a page with no menus on it is the right answer then, and withholding it
+would leave Friday's menu up all weekend.
 
     ./check_page.py site/index.html
     ./check_page.py site/index.html --expect 7 --allow-errors 1
@@ -80,10 +81,10 @@ def check(page: str, *, expect: int, allow_errors: int) -> list[str]:
     if not title:
         failures.append("the page has no <title>")
 
-    # At a weekend every restaurant is closed and UniCafe leaves the page
-    # rather than showing an empty card, so a short page with no menus on it
-    # is the correct answer and not something to withhold. A page whose date
-    # cannot be read is treated as a weekday, which is the stricter reading.
+    # At a weekend every restaurant is closed, so a page with no menus on it is
+    # the correct answer and not something to withhold; nor is a missing card,
+    # when the page it would hold back is Friday's. A page whose date cannot
+    # be read is treated as a weekday, which is the stricter reading.
     date = page_date(title)
     weekend = date is not None and date.weekday() >= 5
 
