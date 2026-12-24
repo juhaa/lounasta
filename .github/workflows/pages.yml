@@ -145,17 +145,31 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           # The most recent *completed* run is the one before this one, since
-          # this one is still going. If it failed, the news has been sent.
-          previous=$(gh api \
+          # this one is still going.
+          read -r previous_id previous <<< "$(gh api \
             "repos/$REPO/actions/workflows/pages.yml/runs?branch=main&status=completed&per_page=1" \
-            --jq '.workflow_runs[0].conclusion // "none"')
-          echo "the run before this one: $previous"
-
-          if [ "$previous" = "failure" ]; then
-            echo "::warning::A source still is not answering; already reported, staying quiet."
-            echo "Reported on the previous run already. Not failing this one."
-            exit 0
+            --jq '.workflow_runs[0] // empty | "\(.id) \(.conclusion)"')"
+          previous=${previous:-none}
+          previous_sources=none
+          if [ -n "$previous_id" ]; then
+            previous_sources=$(gh api "repos/$REPO/actions/runs/$previous_id/jobs" \
+              --jq '[.jobs[] | select(.name == "sources") | .conclusion][0] // "none"')
           fi
+          echo "the run before this one: $previous, its sources job: $previous_sources"
+
+          # Its conclusion alone is not enough. A run that stayed quiet ends
+          # green, so the run after it would take a source that is still down
+          # for news and mail again, every other run for as long as the outage
+          # lasts. So: if that run failed, the mail has been sent; if its own
+          # sources job ran at all, a source was already down then, and this
+          # is the same stretch of failures, reported at its start.
+          case "$previous/$previous_sources" in
+            failure/* | */success | */failure)
+              echo "::warning::A source still is not answering; already reported, staying quiet."
+              echo "Reported when it first failed. Not failing this one."
+              exit 0
+              ;;
+          esac
 
           echo "The page was published, but not every restaurant answered."
           echo "See the 'Check the page' summary on the build job."

@@ -146,11 +146,14 @@ changed its site turns the run red and sends the usual failure mail without
 ever holding up the page.
 
 That job reports the first failure of a run of them and then goes quiet: it
-looks at how the previous run ended, and says nothing if that one had already
-failed. A restaurant whose site is down stays down for hours, and there is no
-news in the second mail about it, or the twentieth — what is worth a mail is
-the change. The build still carries its warning while the job stays quiet, so
-the state is on the run either way.
+looks at the previous run, and says nothing if that one had already failed or
+had a source down itself. The second half matters: a run that stayed quiet
+ends green, and judged on its conclusion alone the run after it would mail
+again, every other run for as long as the outage lasts. A restaurant whose
+site is down stays down for hours, and there is no news in the second mail
+about it, or the twentieth — what is worth a mail is the change. The build
+still carries its warning while the job stays quiet, so the state is on the
+run either way.
 
 Runs do not cancel one another either. One arriving while another is building
 waits instead: the later one still deploys last and so still wins, and nothing
