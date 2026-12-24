@@ -96,7 +96,7 @@ jobs:
           ./check_page.py site/index.html --allow-errors 2 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           status=${PIPESTATUS[0]}
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          exit $status
+          exit "$status"
 
       - name: Note whether every source answered
         id: sources
